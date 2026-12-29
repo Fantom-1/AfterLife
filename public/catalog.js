@@ -1,0 +1,13 @@
+// Fictional demonstration data, not real manufacturer or service records.
+export const products = [
+  {id:'AF-N14-042',name:'NovaBook N14',category:'Electronics',model:'N14',revision:'R2',manufacturer:'NovaWorks',made:'2021-06',origin:'Demo electronics facility',materials:['Aluminium','Glass','Engineering polymers'],avatar:'core',summary:'My display has failed, but my inspected mainboard and keyboard are working. I can search for a compatible recovered display.',care:['Keep my vents unobstructed.','Use a qualified technician for internal repairs. Back up data before service.'],services:['Display replacement','Inspection','Refurbishment'],condition:'Needs service',need:{type:'display',part:'NV-D14-R2',revision:'R2'},components:[{name:'Display',state:'Failed'},{name:'Mainboard',state:'Tested working'},{name:'Keyboard',state:'Tested working'},{name:'Battery',state:'Not inspected'}],events:[{date:'2021-06',type:'Manufactured',source:'NovaWorks · demo record'},{date:'2026-12',type:'Display failure recorded',source:'Owner report · demo inspection'}]},
+  {id:'AF-F01-018',name:'Form One',category:'Furniture',model:'F01',revision:'R1',manufacturer:'NovaWorks',made:'2023-03',origin:'Demo furniture studio',materials:['Solid ash','Steel','Water-based finish'],avatar:'bloom',summary:'I am a modular chair with a damaged seat panel. My frame passed the demonstration inspection.',care:['Keep me dry and clean with a soft cloth.','Have load-bearing repairs checked by a qualified professional.'],services:['Seat replacement','Refinishing','Donation'],condition:'Needs service',need:{type:'seat panel',part:'FM-S01-R1',revision:'R1'},components:[{name:'Seat panel',state:'Failed'},{name:'Frame',state:'Tested working'},{name:'Fasteners',state:'Not inspected'}],events:[{date:'2023-03',type:'Manufactured',source:'NovaWorks · demo record'},{date:'2026-12',type:'Seat damage recorded',source:'Owner report · demo inspection'}]}
+];
+export const inventory = [
+  {id:'D-001',type:'display',part:'NV-D14-R1',revision:'R1',condition:'tested_working',price:900,available:true,donor:'AF-N14-019',evidence:'DEMO-INS-001'},
+  {id:'D-002',type:'display',part:'NV-D14-R2',revision:'R2',condition:'tested_working',price:1650,available:true,donor:'AF-N14-027',evidence:'DEMO-INS-002'},
+  {id:'D-003',type:'display',part:'NV-D14-R2',revision:'R2',condition:'unknown',price:500,available:true,donor:'AF-N14-031',evidence:null},
+  {id:'D-004',type:'seat panel',part:'FM-S01-R1',revision:'R1',condition:'tested_working',price:480,available:true,donor:'AF-F01-009',evidence:'DEMO-INS-004'}
+];
+export const rates={display:750,'seat panel':320};
+export const getProduct=id=>products.find(p=>p.id===id)||null;

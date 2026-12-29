@@ -1,0 +1,31 @@
+name: Afterlife CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Compile production artifacts (placeholder hosts only)
+        run: npm run build:deploy
+        env:
+          AF_PASSPORT_ORIGIN: https://passport.example.com
+          AF_MANUFACTURER_ORIGIN: https://manufacturer.example.com
+          AF_DONOR_ORIGIN: https://donor.example.com
+          AF_REPAIR_ORIGIN: https://repair.example.com
+      - name: Browser smoke test
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          npm run dev > /tmp/afterlife.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:8787/healthz && break; sleep 1; done
+          python tests/browser_smoke.py

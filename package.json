@@ -1,0 +1,17 @@
+{
+  "name": "afterlife",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "publish-product": "node framework/publish.mjs",
+    "build:deploy": "node build.mjs --production",
+    "start": "node server.mjs --production"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
