@@ -1,0 +1,20 @@
+name = "afterlife-nvidia-gateway"
+main = "worker.mjs"
+compatibility_date = "2026-12-29"
+[vars]
+# Replace with actual four public HTTPS origins; comma-separated, no paths.
+ALLOWED_ORIGINS = "https://passport.example.com,https://manufacturer.example.com,https://donor.example.com,https://repair.example.com"
+# Confirm the exact identifier in your NVIDIA account and tool-call support.
+NVIDIA_MODEL = "nvidia/nemotron-3.5-bolt-e4b"
+ENABLE_TTS = "false"
+CHAT_DAILY_LIMIT = "80"
+CHAT_CLIENT_LIMIT = "30"
+SPEECH_DAILY_LIMIT = "25"
+SPEECH_CLIENT_LIMIT = "10"
+MAX_TOKENS = "1024"
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]

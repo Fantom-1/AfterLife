@@ -59,3 +59,7 @@ Runtime sources pinned to https://github.com/cognizant-ai-lab/agentic-web (commi
 ## Scope and limitations
 
 No real repair, payment, booking, reservation, ownership transfer, blockchain, private owner data, verified manufacturer signatures or live inventory. A part-number match is not physical safety certification. The demo allocation is an exact small-instance optimizer, not a production exchange. The four local origins simulate independent operators; no external companies or public hosts are connected. See docs/ROADMAP.md and docs/TEST_REPORT.md.
+
+### NVIDIA and expressive voice (v0.3)
+
+See [NVIDIA demo setup](docs/NVIDIA_DEMO.md) for the optional publisher-funded gateway, quota caps and Magpie speech, plus browser voice fallback. No credentials are included. The default live configuration uses OpenRouter BYOK; guided mode is keyless. Use the model selector to select a supported tool-calling model.

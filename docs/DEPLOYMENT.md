@@ -30,3 +30,5 @@ Use the Dockerfile or the start command `npm start`. Create four services with t
 - Confirm application URL and demo video before hackathon submission.
 
 CI checks local recovery, static builds, and a headless guided UI smoke test. It does not provision hosting, use a paid model, or guarantee production runtime behavior. Never publish credentials in these variables or in a browser bundle.
+
+Optional NVIDIA inference and speech: [gateway setup](NVIDIA_DEMO.md). The production site builds without it; configure secrets only on the Worker.
