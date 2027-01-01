@@ -7,18 +7,19 @@
 <span class="laptop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V5h16v11M2 17h20l-2 3H4z"/></svg></span><span class="chair"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11V5q0-2 2-2h8q2 0 2 2v6M4 10v5h16v-5M6 15l-1 6m13-6 1 6M4 12h16"/></svg></span>
 <span id="product-name"></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 <select id="product" aria-label="Select product"></select></div>
-<nav><button class="glass" id="records-open" aria-label="Product passport" title="Product passport"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM8 3v18M11 8h5m-5 4h3"/></svg><span>Passport</span></button>
+<nav><button class="glass" id="connections-open" aria-label="Connections" title="Connections"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 11l6-5M9 13l6 5"/></svg></button>
+<button class="glass" id="records-open" aria-label="Product passport" title="Product passport"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM8 3v18M11 8h5m-5 4h3"/></svg><span>Passport</span></button>
 <button class="glass" id="settings-open" aria-label="Voice and settings" title="Voice and settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg></button></nav>
 </header>
 <main id="main">
-<div class="scene">
+<div class="scene"><button class="skip prev" aria-label="Previous product" title="Previous product"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
 <button id="talk" aria-label="Tap to talk">
 <span id="avatar" data-style="bloom" data-state="idle">
 <span class="pulse"></span><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
-<span class="character"><img src="./bot.png" alt="" class="sprout" draggable="false"><img src="./nova.png" alt="" class="orbit" draggable="false"></span>
+<span class="character"><span class="object-art"></span><img src="./bot.png" alt="" class="sprout" draggable="false"><img src="./nova.png" alt="" class="orbit" draggable="false"></span>
 <span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
 <span id="agent-status" role="status"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 2v20M16.5 7v10M21 10v4"/></svg>Tap to talk</span></button>
-<button id="stop-voice" disabled>Stop audio</button>
+<button class="skip next" aria-label="Next product" title="Next product"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button id="stop-voice" disabled>Stop audio</button>
 </div>
 <section class="conversation">
 <div class="hello"><h1 id="opening"></h1><p id="intro"></p></div>
@@ -39,14 +40,15 @@
 <dialog id="settings"><button class="dismiss" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Voice &amp; settings</h2>
 <div class="mode"><button class="selected" id="preview-mode">Guided</button><button id="live-mode">Live agent</button></div>
 <p class="fine" id="mode-note">Guided answers use fictional product records.</p>
-<div class="avatar-controls"><label>Avatar<select id="avatar-choice"><option value="core">Orbit</option><option value="bloom">Sprout</option><option value="halo">Halo</option></select></label><label>Voice<select id="voice"><option value="">Device default</option></select></label></div>
+<div class="avatar-controls"><label>Avatar<select id="avatar-choice"><option value="object">Product</option><option value="core">Orbit</option><option value="bloom">Sprout</option><option value="halo">Halo</option></select></label><label>Voice<select id="voice"><option value="">Device default</option></select></label></div>
 <div class="speech-controls" id="speech-controls"><label>Voice engine<select id="voice-engine"><option value="device">Device voice</option><option value="magpie" disabled>NVIDIA Magpie (not configured)</option></select></label></div><p class="fine" id="voice-note" role="status">Device voice uses your browser speech service.</p><button class="small-btn" id="sample">Preview voice</button>
 <p class="fine">Your browser may send audio to its speech service.</p>
 <button id="publisher-open" class="small-btn">Publish a product</button></dialog>
 <dialog id="records"><button class="dismiss" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Product passport</h2>
 <strong id="record-name"></strong><span id="condition"></span><p id="product-id"></p><span id="category" hidden></span>
 <button id="qr-open" class="small-btn">Passport QR</button>
-<div id="facts" class="fact-grid"></div><div class="details"><section class="panel"><div class="section-head"><h2>Component health</h2></div><div id="components"></div></section><section class="panel"><div class="section-head"><h2>Product history</h2></div><div id="events"></div></section><section class="panel wide"><div class="section-head"><h2>Open network</h2><span class="sub">Provider-owned public records</span></div><div class="network" id="network"></div></section></div>
+<div class="record-tabs"><button data-section="info" aria-pressed="true">Details</button><button data-section="journey">History</button><button data-section="peers">Connections</button></div>
+<div id="info"><div id="facts"  class="fact-grid"></div><div class="details"><section class="panel"><div class="section-head"><h2>Component health</h2></div><div id="components"></div><h3>Materials</h3><p id="materials"></p><h3>Care</h3><p id="care"></p><h3>Available services</h3><p id="services"></p></section></div></div><section hidden id="journey" class="panel"><div class="section-head"><h2>Product history</h2></div><div id="events"></div></section><section hidden id="peers" class="panel wide"><div class="section-head"><h2>Connected services</h2><span class="sub">Provider-owned public records</span></div><div class="network" id="network"></div><p class="fine" id="connection-note">Check each provider with your permission. Only public product records are requested.</p><button id="check-services">Check connections</button><div id="evidence"></div></section>
 <p class="fine" id="footer-note">Fictional demo records. No real sale, repair or booking.</p></dialog>
 <dialog id="recovery"><button class="dismiss" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="plan"></div></dialog></main>
 <div hidden><span id="site-label"></span><span id="site-mode"></span></div>

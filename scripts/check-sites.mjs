@@ -25,12 +25,14 @@ await Promise.all(roles.map(async role=>{
   try{await check(role);return}catch(error){if(attempt===4)throw error;await new Promise(r=>setTimeout(r,3000))}
  }
 }));
+const totals={'AF-N14-042':2400,'AF-F01-018':800,'AF-V07-061':800,'AF-L02-033':390,'AF-K03-012':520,'AF-T18-025':150};
+assert.equal(records.passport.length,Object.keys(totals).length);
 for(const p of records.passport){
  const spec=records.manufacturer.find(x=>x.id===p.id);
  assert.deepEqual(spec.need,p.need);
  const candidates=selectRecovery(p.need,records.donor);
  assert.equal(candidates.length,1);
  const quote=proposal(p,candidates[0],records.repair[p.need.type]);
- assert.equal(quote.total,p.category==='Electronics'?2400:800);
+ assert.equal(quote.total,totals[p.id]);
  console.log('PASS',p.id,quote.part,quote.total,quote.currency);
 }

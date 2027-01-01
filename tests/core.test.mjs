@@ -85,3 +85,13 @@ test('production configurations require unique public HTTPS origins',()=>{
  assert.throws(()=>productionOrigins({...env,AF_DONOR_ORIGIN:'http://localhost:8789'}),/public HTTPS/);
  assert.throws(()=>productionOrigins({...env,AF_DONOR_ORIGIN:'https://example.com/path'}),/public HTTPS/);
 });
+
+test('six demonstration objects have unique, inspected matches and itemised estimates',()=>{
+ const expected=[2400,800,800,390,520,150];
+ assert.equal(products.length,expected.length);
+ for(const [i,p] of products.entries()){
+  const parts=selectRecovery(p.need,inventory);
+  assert.equal(parts.length,1);
+  assert.equal(proposal(p,parts[0],rates[p.need.type]).total,expected[i]);
+ }
+});

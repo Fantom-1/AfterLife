@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterlife — Launch film</title><link rel="preload" as="image" href="./objects.png"><link rel="stylesheet" href="./style.css">
+<style>
+body{overflow:hidden;color:#fff}body:before{opacity:1!important;background:linear-gradient(#17152edd,#10102bed),url(sky.png) center/cover}body:not([data-shot="0"]):before{background:url(sky.png) center/100% 100%}
+body:before{opacity:.15;transition:opacity 1.6s}
+body[data-shot="1"]:before,body[data-shot="2"]:before,body[data-shot="3"]:before{opacity:1}
+main{height:100svh;display:grid;place-items:center;text-align:center;padding:5vw}
+section{width:100%;animation:enter .75s cubic-bezier(.16,.84,.25,1) both}
+h1{font-size:clamp(40px,6.4vw,116px);line-height:1.05;text-wrap:balance;max-width:15em;margin:auto}
+p{font-size:clamp(15px,1.7vw,36px);margin-top:1.4em;font-weight:500;letter-spacing:-.02em}
+figure{background:url(objects.png) no-repeat var(--pos)/300% 200%;aspect-ratio:1;margin:0 auto;width:min(42svh,65vw);filter:drop-shadow(0 18px 32px #44237334)}
+section:not(:first-child){color:#221e46}
+.lineup{display:flex;justify-content:center;align-items:end;gap:1.4vw;margin:0 auto 6vh}
+.lineup figure{width:13vw;animation:enter .8s cubic-bezier(.1,.7,.2,1) both;animation-delay:calc(.11s * var(--order))}
+.brand{font-size:clamp(46px,10vw,180px);letter-spacing:-.063em;justify-content:center;justify-self:center}
+.brand svg{width:.99em;height:.99em}
+#film-help{position:fixed;bottom:4vh;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:14px;color:white;background:#211941ab;backdrop-filter:blur(16px);border:1px solid #fff3;border-radius:32px;padding:12px 22px;font-size:14px;width:max-content;max-width:90vw}
+#film-help button{color:white}
+@keyframes enter{from{opacity:0;transform:translateY(30px) scale(.94);filter:blur(10px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lineup figure{width:26vw}}
+</style></head>
+<body data-shot="0"><main aria-live="polite">
+<section><h1>One broken part.</h1><p>Is that the end?</p></section>
+<section hidden><figure style="--pos:0 0" aria-label="NovaBook N14"></figure><h1>“Ask me first.”</h1></section>
+<section hidden><div class="lineup"></div><h1>Meet the things you own.</h1></section>
+<section hidden><div class="brand"><svg viewBox="0 0 42 42" fill="none"><path d="M5 29C12 31 13 9 22 9S32 32 38 30M5 29C4 14 32 41 36 18" stroke="currentColor" stroke-width="5.8" stroke-linecap="round"/><path d="M34 1Q34 8 41 8Q34 8 34 15Q34 8 27 8Q34 8 34 1" fill="currentColor"/></svg>afterlife</div><p>Before you let it go, ask it.</p></section>
+</main>
+<div id="film-help"><button id="begin">Play reveal</button><button id="step">Next</button><button id="open">Open product</button><button id="hide">Hide controls (H)</button></div>
+<script type="module">
+import {products} from './catalog.js';
+const $=x=>document.querySelector(x);
+let index=0, timers=[];
+for(const [i,p] of products.entries()){
+ const obj=document.createElement('figure');obj.setAttribute('aria-label',p.name);
+ obj.style.setProperty('--pos',['0 0','50% 0','100% 0','0 100%','50% 100%','100% 100%'][i]);
+ obj.style.setProperty('--order',i);$('.lineup').append(obj);
+}
+function shot(n){
+ index=(n+4)%4;document.body.dataset.shot=index;
+ document.querySelectorAll('section').forEach((s,i)=>s.hidden=index!==i);
+}
+function cancel(){timers.forEach(clearTimeout);timers=[]}
+function start(){
+ cancel();$('#film-help').hidden=true;shot(0);
+ timers=[3000,6000,10000].map((ms,i)=>setTimeout(()=>shot(i+1),ms));
+}
+function openProduct(){location.href='./?product='+encodeURIComponent(products[0].id)}
+$('#open').onclick=openProduct;$('#begin').onclick=start;$('#step').onclick=()=>{cancel();shot(index+1)};
+$('#hide').onclick=()=>{$('#film-help').hidden=true};
+window.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'||ev.key.toLowerCase()==='h')$('#film-help').hidden=!$('#film-help').hidden;
+ if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){cancel();shot(index+(ev.key==='ArrowRight'?1:-1))}
+ if(ev.code==='Space'){ev.preventDefault();start()}
+ if(ev.key.toLowerCase()==='d')openProduct();
+});
+document.querySelector('main').onclick=()=>{cancel();shot(index+1)};
+</script></body></html>
