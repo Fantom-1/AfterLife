@@ -62,7 +62,7 @@ test('HTTP integration across four independent local origins',async()=>{
  const server=spawn(process.execPath,['server.mjs'],{stdio:'pipe'});let output='';server.stdout.on('data',d=>output+=d);server.stderr.on('data',d=>output+=d);
  try{
   const origins=getOrigins();let ready=false;
-  for(let i=0;i<70;i++){if(output.includes('repair: http://localhost:8790')){ready=true;break}await new Promise(r=>setTimeout(r,100))}
+  for(let i=0;i<70;i++){if(output.includes('repair: '+origins.repair)){ready=true;break}await new Promise(r=>setTimeout(r,100))}
   assert.ok(ready,output);
   for(const role of roles){
    const {manifest,base}=await fetchManifest(origins[role]);assert.equal(manifest.networks[0].name,names[role]);

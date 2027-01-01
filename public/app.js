@@ -23,7 +23,7 @@ function animateAudio(el){
   }catch{/* CSS speaking animation remains available */}
 }
 
-function status(state){const avatar=$('#avatar'),label=$('#agent-status');if(avatar){avatar.dataset.state=state;label.textContent={idle:'Ready to talk',listening:'Listening…',thinking:'Checking my records',speaking:'Speaking'}[state]||state}}
+function status(state){const avatar=$('#avatar'),label=$('#agent-status');if(avatar){avatar.dataset.state=state;label.textContent={idle:'Tap to talk',listening:'Listening... Tap to finish',thinking:'Checking my records',speaking:'Tap to interrupt'}[state]||state;$('#talk').setAttribute('aria-label',label.textContent)}}
 function voices(){if(!window.speechSynthesis||!voice)return;const prev=voice.value;voice.replaceChildren(new Option('Device default',''));for(const v of speechSynthesis.getVoices())voice.add(new Option(v.name+' · '+v.lang,v.voiceURI));voice.value=prev}
 function deviceSpeak(text,generation){
  if(!window.speechSynthesis||generation!==voiceGeneration){status('idle');return}
@@ -39,7 +39,7 @@ async function speak(text){
  if(voiceEngine?.value==='magpie'&&cfg.inference?.voiceGateway){
    voiceNote.textContent='Generating NVIDIA Magpie voice…';voiceRequest=new AbortController();
    try{
-     const res=await fetch(cfg.inference.voiceGateway,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:clean.slice(0,500),voice:cloudVoice()}),signal:voiceRequest.signal});
+     const res=await fetch(cfg.inference.voiceGateway,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:clean.slice(0,500),voice:cloudVoice()}),signal:AbortSignal.any([voiceRequest.signal,AbortSignal.timeout(8000)])});
      if(!res.ok)throw Error('Cloud speech unavailable');
      const blob=await res.blob();if(generation!==voiceGeneration)return;
      audioUrl=URL.createObjectURL(blob);audio=new Audio(audioUrl);const el=audio;
@@ -50,14 +50,21 @@ async function speak(text){
  }
  voiceNote.textContent='Device voice · browser speech synthesis';deviceSpeak(clean,generation);
 }
-function message(text,who='bot'){const m=e('div',text,'msg '+who);$('#messages').append(m);$('#messages').scrollTop=$('#messages').scrollHeight;if(who==='bot')speak(text)}
+function message(text,who='bot'){document.body.classList.add('chatting');$('#reset').hidden=false;const m=e('div',text,'msg '+who);$('#messages').append(m);$('#messages').scrollTop=$('#messages').scrollHeight;if(who==='bot')speak(text)}
 function fact(name,value){const f=e('div',undefined,'fact');f.append(e('small',name),e('strong',value));$('#facts').append(f)}
 function render(){
-  $('#product-name').textContent=product.name;$('#category').textContent=product.category.toUpperCase();$('#product-id').textContent=product.id+' · '+product.model+' / '+product.revision;$('#condition').textContent=product.condition;$('#intro').textContent=product.summary;
+  $('#product-name').textContent=product.name;$('#product-id').textContent=product.id+' · '+product.model+' / '+product.revision;$('#condition').textContent=product.condition;
+  $('#opening').textContent='Hi, I\u2019m '+product.name+'.';
+  $('#record-name').textContent=product.name;
+  document.body.dataset.kind=product.category==='Furniture'?'chair':'laptop';
+  $('#intro').textContent=cfg.demo&&product.id==='AF-F01-018'?'My seat needs fixing. Can you help me out?':cfg.demo&&product.id==='AF-N14-042'?'My screen went dark. Can we give it a second life?':product.summary;
+  $('#reset').hidden=true;document.body.classList.remove('chatting');
+  $('#category').textContent=product.category;
+  $('.recovery-action').hidden=!product.need;
   $('#avatar').dataset.style=product.avatar;$('#avatar-choice').value=product.avatar;$('#facts').replaceChildren();[['Manufacturer',product.manufacturer],['Manufactured',product.made],['Origin',product.origin],['Revision',product.revision]].forEach(([a,b])=>fact(a,b));
   $('#components').replaceChildren();for(const c of product.components){const row=e('div',undefined,'component');row.append(e('strong',c.name),e('span',c.state,c.state==='Failed'?'bad':c.state==='Tested working'?'good':''));$('#components').append(row)}
   $('#events').replaceChildren();for(const event of product.events){const r=e('div',undefined,'event'),d=e('div');d.append(e('strong',event.type),e('small',event.source));r.append(d,e('small',event.date));$('#events').append(r)}
-  $('#messages').replaceChildren();$('#plan').replaceChildren();message('Hi, I’m '+product.name+'. '+product.summary+' Ask me about my manufacturing, materials, care, service options or history.');
+  $('#messages').replaceChildren();$('#plan').replaceChildren();
 }
 function renderNetwork(container){const entries=Object.entries(cfg.peers);if(!entries.length){container.append(e('p','No external providers connected to this publisher profile.','sub'));return}for(const [role,url] of entries){const a=e('a');a.href=url;a.target='_blank';a.rel='noopener';a.append(e('strong',names[role]),e('span',purposes[role]),e('small',new URL(url).host));container.append(a)}}
 function download(data,name){const a=e('a');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -74,31 +81,105 @@ async function recover(){
   for(const c of candidates){const v=evaluate(p.need,c),row=e('div',undefined,'candidate '+(v.eligible?'ok':'no')),d=e('div');d.append(e('strong',c.id+' · '+c.part),e('small',v.reason+' · '+(c.evidence||'No inspection evidence')));row.append(d,e('strong',money(c.price)));$('#plan').append(row)}
   if(!eligible.length)return 'I found no eligible recovered component. I won’t recommend an unverified option.';
   const c=eligible[0],fees=await records('repair','Get a non-binding estimate');if(!Number.isFinite(fees[p.need.type]))return 'I identified a matching part, but the repair centre has no applicable estimate.';
-  const receipt=proposal(p,c,fees[p.need.type]);const card=e('section',undefined,'receipt');card.append(e('h3','Proposed second life'),e('div',money(receipt.total),'total'),e('p','Recovered '+p.need.type+' · '+money(c.price)+' part + '+money(receipt.labor)+' labor. Donor: '+receipt.donor+' · inspection '+receipt.evidence+'. Demonstration only; no reservation, booking or repair performed.'));const save=e('button','Export recovery receipt','small-btn');save.onclick=()=>download(receipt,'afterlife-recovery.json');card.append(save);$('#plan').append(card);
+  const receipt=proposal(p,c,fees[p.need.type]);const card=e('section',undefined,'receipt');card.append(e('h3','Proposed second life'),e('div',money(receipt.total),'total'),e('p','Recovered '+p.need.type+' · '+money(c.price)+' part + '+money(receipt.labor)+' labor. Donor: '+receipt.donor+' · inspection '+receipt.evidence+'. Demonstration only; no reservation, booking or repair performed.'));const save=e('button','Export recovery receipt','small-btn');save.onclick=()=>download(receipt,'afterlife-recovery.json');card.append(save);$('#plan').append(card);$('#recovery').showModal();$('#recovery').scrollTop=0;
   return 'I found a compatible '+p.need.type+' from donor '+c.donor+'. My required part and revision match, and '+c.evidence+' documents its working inspection. My illustrative repair estimate is '+money(receipt.total)+'. I rejected any incompatible or uninspected options. A technician must confirm physical suitability.';
 }
-async function ask(q){if(!q.trim()||busy)return;busy=true;$('#product').disabled=true;message(q,'user');status('thinking');try{let a,t=q.toLowerCase();if(/repair|recover|broken|donor|replace|resurrect/.test(t))a=await recover();else if(/made of|material|composition/.test(t))a='My documented materials are '+product.materials.join(', ')+'.';else if(/care|maintain|clean/.test(t))a=product.care.join(' ');else if(/history|legacy|age/.test(t))a=product.events.map(x=>x.date+' — '+x.type+' ('+x.source+')').join('\n');else if(/manufacturer|made|manufactur|origin|factory|who are/.test(t))a='I was manufactured by '+product.manufacturer+' in '+product.made+' at '+product.origin+'. My model is '+product.model+', revision '+product.revision+'.';else if(/service|support/.test(t))a='My documented service options are '+product.services.join(', ')+'. No real booking is supported.';else if(/component|health/.test(t))a=product.components.map(x=>x.name+': '+x.state).join('\n');else a='My guided preview can answer about manufacturing, materials, care, components, history and recovery. Use Live agent for flexible questions.';status('idle');message(a+(cfg.demo?'\n\nBased on fictional demo records.':''))}catch(err){status('idle');message('I could not complete that request: '+err.message+'. Nothing has been changed.')}finally{busy=false;$('#product').disabled=false}}
-async function bootLive(){if(liveBooted||booting)return;booting=true;const target=$('#official-chat');target.textContent='Starting the official agent runtime…';try{const {boot}=await import('./runtime/index.js');await boot(target,{originUrl:location.origin});liveBooted=true;let last='';const observer=new MutationObserver(()=>{if(!liveMode)return;const active=target.querySelector('.ns-inputbar[data-turn-active="true"]');if(active){status('thinking');return}const latest=[...target.querySelectorAll('.ns-msg.bot:not(.ns-consent):not(.ns-linker):not(.ns-turn-status):not(.ns-private-note)')].at(-1)?.textContent?.trim();if(latest&&latest!==last){last=latest;status('idle');speak(latest)}});observer.observe(target,{subtree:true,childList:true,attributes:true,characterData:true});}catch(err){target.textContent='Live runtime could not start: '+err.message+'. Guided preview remains available.';console.error(err)}finally{booting=false}}
-function listen(live=false){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Speech recognition is unavailable in this browser. Please type instead.');return}if(recognition){recognition.stop();return}stopSpeech();const r=new R();recognition=r;r.lang=voice?.selectedOptions[0]?.textContent?.split(' · ')[1]||'en-IN';r.interimResults=false;r.onstart=()=>status('listening');r.onerror=event=>{status('idle');alert('Microphone: '+event.error+'. You can type instead.')};r.onend=()=>{recognition=null;status('idle')};r.onresult=event=>{const input=live?$('#official-chat #ns-input'):$('#question');if(input){input.value=event.results[0][0].transcript;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}else alert('Start the live agent first.')};try{r.start()}catch(err){recognition=null;status('idle');alert(err.message)}}
+async function ask(q){if(!q.trim()||busy)return;cancelMic();stopSpeech();busy=true;$('#product').disabled=true;message(q,'user');status('thinking');try{let a,t=q.toLowerCase();if(/repair|recover|donor|replace|resurrect|fix|how much|cost/.test(t))a=await recover();else if(/made of|material|composition/.test(t))a='My documented materials are '+product.materials.join(', ')+'.';else if(/care|maintain|clean/.test(t))a=product.care.join(' ');else if(/history|legacy|age/.test(t))a=product.events.map(x=>x.date+' — '+x.type+' ('+x.source+')').join('\n');else if(/manufacturer|made|manufactur|origin|factory|who are/.test(t))a='I was manufactured by '+product.manufacturer+' in '+product.made+' at '+product.origin+'. My model is '+product.model+', revision '+product.revision+'.';else if(/service|support/.test(t))a='My documented service options are '+product.services.join(', ')+'. No real booking is supported.';else if(/component|health|wrong|failed|working|works|problem/.test(t))a=product.components.map(x=>x.name+': '+x.state).join('\n');else a='My guided preview can answer about manufacturing, materials, care, components, history and recovery. Use Live agent for flexible questions.';status('idle');message(a)}catch(err){status('idle');message('I could not complete that request: '+err.message+'. Nothing has been changed.')}finally{busy=false;$('#product').disabled=false}}
+async function bootLive(){if(liveBooted||booting)return;booting=true;const target=$('#official-chat');target.textContent='Starting the official agent runtime…';try{const {boot}=await import('./runtime/index.js');await boot(target,{originUrl:location.origin});liveBooted=true;let last='';const observer=new MutationObserver(()=>{if(!liveMode)return;if(target.querySelector('#ns-msgs .user')){document.body.classList.add('chatting');$('#reset').hidden=false}const active=target.querySelector('.ns-inputbar[data-turn-active="true"]');if(active){status('thinking');return}const latest=[...target.querySelectorAll('.ns-msg.bot:not(.ns-consent):not(.ns-linker):not(.ns-turn-status):not(.ns-private-note)')].at(-1)?.textContent?.trim();if(target.querySelector('#ns-msgs .user')&&latest&&latest!==last){last=latest;status('idle');speak(latest)}});observer.observe(target,{subtree:true,childList:true,attributes:true,characterData:true});}catch(err){target.textContent='Live runtime could not start: '+err.message+'. Guided preview remains available.';console.error(err)}finally{booting=false}}
+function cancelMic(){
+ const r=recognition;recognition=null;r?.abort();if(r)status('idle');
+}
+function listen(live=liveMode){
+ if(recognition){recognition.stop();return}
+ if(busy||live&&$('#official-chat .ns-inputbar[data-turn-active="true"]'))return;
+ stopSpeech();
+ const input=$('#question');
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const hint=text=>{status('idle');$('#agent-status').textContent=text;input?.focus()};
+ if(!input)return hint('Waiting for live chat');
+ if(!R)return hint('Mic unavailable here. Type below.');
+ if(input.value.trim())return hint('Send or clear your draft first');
+ try{
+  const r=new R();recognition=r;r.lang='en-IN';r.interimResults=true;
+  input.addEventListener('keydown',()=>{if(recognition===r)cancelMic()},{once:true});
+  r.onstart=()=>{if(recognition===r)status('listening')};
+  r.onerror=event=>{
+   if(recognition!==r)return;
+   recognition=null;
+   hint(event.error==='not-allowed'?'Allow microphone access or type':'No speech captured. Try again or type.');
+  };
+  r.onend=()=>{if(recognition===r){recognition=null;hint('Tap to try again')}};
+  r.onresult=event=>{
+   if(recognition!==r)return;
+   const results=Array.from(event.results);
+   const text=results.map(x=>x[0].transcript).join(' ').trim();
+   if(!text)return;
+   if(!results.every(x=>x.isFinal)){$('#agent-status').textContent=text.slice(-48);return}
+   recognition=null;status('idle');
+   if(!input.isConnected||input.value.trim())return;
+   input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));
+   if(!$('#voice-toggle').disabled)setVoice(true);
+   $('#ask').requestSubmit();
+  };
+  r.start();
+ }catch{recognition=null;hint('Mic unavailable. Type below.')}
+}
+function setVoice(on){
+ speechEnabled=on;
+ const button=$('#voice-toggle');
+ button.title=on?'Mute replies':'Read replies aloud';
+ button.setAttribute('aria-pressed',String(on));
+ if(!on)stopSpeech();
+}
 function initPublisher(){const source=$('#profile-input'),errors=$('#profile-errors'),btn=$('#download-profile');let valid=null;$('#publisher-open').onclick=()=>$('#publisher').showModal();$('#publisher-close').onclick=()=>$('#publisher').close();$('#template').onclick=()=>download(products[0],'afterlife-product-template.json');source.oninput=()=>{valid=null;btn.disabled=true;errors.textContent=''};$('#validate-profile').onclick=()=>{try{const p=JSON.parse(source.value),issues=validateProfile(p);if(issues.length)throw Error(issues.join('; '));valid=p;errors.textContent='Profile valid. Export it and run the publisher CLI.';btn.disabled=false}catch(err){valid=null;btn.disabled=true;errors.textContent=err.message}};btn.onclick=()=>{if(valid)download(valid,'afterlife-product.json')}}
 if(cfg.role!=='passport'){
- const main=$('#main');main.replaceChildren();main.className='operator';$('#publisher-open').hidden=true;main.append(e('p','INDEPENDENT OPERATOR','overline'),e('h1',cfg.title),e('p','Public demonstration records. Read-only agent capabilities.','sub'));
+ const main=$('#main');main.replaceChildren();main.className='operator';$('#publisher-open').hidden=true;$('#qr-open').hidden=true;main.append(e('p','INDEPENDENT OPERATOR','overline'),e('h1',cfg.title),e('p','Public demonstration records. Read-only agent capabilities.','sub'));
  const panel=e('section',undefined,'panel');panel.append(e('h2','Operator records'));const pre=e('pre','Loading…');panel.append(pre);main.append(panel);fetch('./public-records.json').then(r=>r.json()).then(data=>pre.textContent=JSON.stringify(data,null,2)).catch(()=>pre.textContent='Records unavailable.');const network=e('div',undefined,'network');renderNetwork(network);main.append(network);const agent=e('section',undefined,'panel');agent.append(e('h2','Operator agent'));const chat=e('div');chat.id='official-chat';agent.append(chat);main.append(agent);bootLive();
 }else{
  for(const p of products)$('#product').add(new Option(p.name,p.id));$('#product').value=product.id;localStorage.setItem('afterlife-product',product.id);
- $('#product').onchange=event=>{stopSpeech();product=getProduct(event.target.value);localStorage.setItem('afterlife-product',product.id);const u=new URL(location.href);u.searchParams.set('product',product.id);history.replaceState(null,'',u);render();if(liveBooted)location.reload()};
+ $('#product').onchange=event=>{cancelMic();stopSpeech();$('#question').value='';product=getProduct(event.target.value);localStorage.setItem('afterlife-product',product.id);const u=new URL(location.href);u.searchParams.set('product',product.id);history.replaceState(null,'',u);render();if(liveBooted)location.reload()};
  $('#avatar-choice').onchange=event=>$('#avatar').dataset.style=event.target.value;
- $('#voice-toggle').onclick=()=>{speechEnabled=!speechEnabled;$('#voice-toggle').textContent=speechEnabled?'Voice on':'Voice off';$('#voice-toggle').setAttribute('aria-pressed',String(speechEnabled));if(speechEnabled)speak('Hello, my voice is ready.');else{stopSpeech()}};
+ $('#talk').onclick=()=>listen();
+ for(const button of document.querySelectorAll('.dismiss'))button.onclick=()=>button.closest('dialog').close();
+ for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',ev=>{
+  if(ev.target!==dialog)return;const r=dialog.getBoundingClientRect();
+  if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close();
+ });
+ $('#settings-open').onclick=$('#mode-switch').onclick=()=>$('#settings').showModal();
+ $('#records-open').onclick=()=>$('#records').showModal();
+ $('#reset').onclick=()=>{if(busy)return;cancelMic();stopSpeech();$('#question').value='';$('#ns-newchat')?.click();render()};
+ $('#voice-toggle').onclick=()=>{
+  cancelMic();setVoice(!speechEnabled);
+  if(speechEnabled)speak($(liveMode?'#official-chat .ns-msg.bot:last-of-type':'#messages .bot:last-of-type')?.textContent||$('#intro').textContent);
+ };
+ $('#sample').onclick=()=>{cancelMic();setVoice(true);speak('Hi, I am '+product.name+'. What would you like to know?')};
  if(cfg.inference?.voiceGateway){const option=voiceEngine.querySelector('[value=magpie]');option.disabled=false;option.textContent='NVIDIA Magpie';}
  voiceEngine.onchange=()=>{stopSpeech();voiceNote.textContent=voiceEngine.value==='magpie'?'Selected text is sent to NVIDIA for speech synthesis. Avoid private information.':'Device voice uses your browser speech service.';voice.disabled=voiceEngine.value==='magpie';};
  stopVoice.onclick=()=>stopSpeech();
  if(window.speechSynthesis){voices();speechSynthesis.addEventListener('voiceschanged',voices)}else if(!cfg.inference?.voiceGateway)$('#voice-toggle').disabled=true;
  if(!window.speechSynthesis&&cfg.inference?.voiceGateway){voiceEngine.value='magpie';voiceEngine.onchange()}
- $('#ask').onsubmit=event=>{event.preventDefault();if(busy)return;const q=$('#question').value;$('#question').value='';ask(q)};for(const b of document.querySelectorAll('[data-query]'))b.onclick=()=>ask(b.dataset.query);
- $('#mic').onclick=()=>listen(false);$('#live-mic').onclick=()=>listen(true);
- $('#live-mode').onclick=()=>{liveMode=true;$('#preview').hidden=true;$('#live').hidden=false;$('#live-mode').classList.add('selected');$('#preview-mode').classList.remove('selected');$('#mode-note').textContent=cfg.inference?.publisherFunded?'Live NVIDIA demo inference (limited quota). Peer contacts require approval; do not enter private data.':'Official Cognizant runtime. Configure a supported provider in AI model settings. Peer contacts require approval.';bootLive()};
- $('#preview-mode').onclick=()=>{stopSpeech();liveMode=false;$('#live').hidden=true;$('#preview').hidden=false;$('#preview-mode').classList.add('selected');$('#live-mode').classList.remove('selected');$('#mode-note').textContent=cfg.demo?'No key needed. Deterministic preview using fictional public records.':'No key needed. Deterministic preview using publisher-provided data.';status('idle')};
+ function submitQuestion(text){
+  const q=text.trim();if(!q||busy)return false;
+  if(!liveMode){ask(q);return true}
+  const input=$('#official-chat #ns-input'),send=$('#official-chat #ns-send');
+  if(!input||!send||$('#official-chat .ns-inputbar[data-turn-active="true"]')){status('Please wait for the agent');return false}
+  cancelMic();stopSpeech();input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));
+  if(send.disabled){status('Check AI model settings');return false}
+  send.click();return true;
+ }
+ $('#ask').onsubmit=event=>{event.preventDefault();if(submitQuestion($('#question').value))$('#question').value=''};
+ for(const b of document.querySelectorAll('[data-query]'))b.onclick=()=>{
+  submitQuestion(b.dataset.query);
+ };
+ $('#mic').onclick=()=>listen();
+ function switchMode(live){
+  $('#settings').close();$('#mode-switch span').textContent=live?(cfg.inference?.publisherFunded?'NVIDIA live':'Live agent'):'Guided demo';
+  const active=live?!!$('#ns-msgs .user'):!!$('#messages .user');
+  document.body.classList.toggle('chatting',active);$('#reset').hidden=!active;
+ }
+ $('#live-mode').onclick=()=>{if(busy)return;cancelMic();stopSpeech();liveMode=true;switchMode(true);$('#preview').hidden=true;$('#live').hidden=false;$('#live-mode').classList.add('selected');$('#preview-mode').classList.remove('selected');$('#mode-note').textContent=cfg.inference?.publisherFunded?'NVIDIA · '+cfg.inference.model+'':'Official Cognizant runtime. Configure a supported provider in AI model settings. Peer contacts require approval.';bootLive()};
+ $('#preview-mode').onclick=()=>{cancelMic();stopSpeech();liveMode=false;switchMode(false);$('#live').hidden=true;$('#preview').hidden=false;$('#preview-mode').classList.add('selected');$('#live-mode').classList.remove('selected');$('#mode-note').textContent=cfg.demo?'Fictional demo records':'No key needed. Deterministic preview using publisher-provided data.';status('idle')};
  $('#qr-open').onclick=()=>{const u=new URL(location.href);u.searchParams.set('product',product.id);const qr=window.qrcode(0,'M');qr.addData(u.href);qr.make();const canvas=$('#qr-canvas'),ctx=canvas.getContext('2d'),n=qr.getModuleCount(),s=Math.floor(canvas.width/(n+8)),offset=Math.floor((canvas.width-s*n)/2);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#17281e';for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(qr.isDark(row,col))ctx.fillRect(offset+col*s,offset+row*s,s,s);$('#qr-link').textContent=u.href;$('#qr-dialog').showModal()};$('#qr-close').onclick=()=>$('#qr-dialog').close();$('#qr-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#qr-link').textContent);$('#qr-copy').textContent='Copied'}catch{$('#qr-copy').textContent='Copy the visible link'}};
  if(!cfg.demo)$('#mode-note').textContent='No key needed. Deterministic preview using publisher-provided data.';
- renderNetwork($('#network'));render();initPublisher();
+ renderNetwork($('#network'));render();initPublisher();if(cfg.inference?.publisherFunded)$('#live-mode').click();
 }

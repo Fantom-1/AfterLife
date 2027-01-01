@@ -4,7 +4,7 @@ The application works without a gateway in guided mode and supports visitor-owne
 
 ## 1. Create the gateway
 
-From the repository root, edit gateway/wrangler.toml: set ALLOWED_ORIGINS to the four actual Pages HTTPS origins; set NVIDIA_MODEL to the exact ID returned by your NVIDIA model's API example. The Bolt identifier in the template is only a candidate. Some hosted model examples need a different ID (including a staging prefix); do a real tool-call smoke test first.
+From the repository root, edit gateway/wrangler.toml: set ALLOWED_ORIGINS to the four actual Pages HTTPS origins; set NVIDIA_MODEL to the exact ID returned by your NVIDIA model's API example. The default is Nemotron 3.5 Lightning. For local use, put NVIDIA_API_KEY in the ignored root .env and run npm run demo. The two-request startup test uses fictional data and falls back to guided mode if it fails. The loopback gateway allows 30 chat requests per run. Some hosted model examples need a different ID (including a staging prefix); do a real tool-call smoke test first.
 
 Run from gateway/:
 

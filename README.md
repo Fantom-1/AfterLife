@@ -1,5 +1,12 @@
 # Afterlife — every object has a voice
 
+## Talk to a product
+
+Run `npm run dev` for the guided demo. Select NovaBook N14 or Form One, tap the character to speak, or use the question bar. Open Passport for the component record and QR code. The repair flow asks for permission before reading each provider's public records. These are fictional products and estimates.
+
+For live NVIDIA chat, set `NVIDIA_API_KEY` in a local, ignored `.env` file and run `npm run demo`. The startup check tests Nemotron 3.5 Lightning with a two-turn tool call. If it fails, guided mode stays available. Set `AF_LOCAL_PORT=18787` if port 8787 is occupied. The local gateway uses port 8791 and allows 30 calls per run. Browser speech support varies by device.
+
+
 Hackathon prototype for the Cognizant Open Agentic Web Challenge. A product is a portable, first-person agent with a public passport, documented lifecycle, and the ability to ask independent service providers about recovery. The demonstration uses entirely fictional data.
 
 ## Quick start (Node.js 22+; Windows, Linux, macOS)

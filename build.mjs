@@ -7,7 +7,8 @@ const ROOT=path.dirname(fileURLToPath(import.meta.url));
 export const roles=['passport','manufacturer','donor','repair'];
 export const names={passport:'afterlife_product',manufacturer:'novaworks_manufacturer',donor:'genesis_donor',repair:'secondlife_repair'};
 const labels={passport:'Afterlife | Product passport',manufacturer:'NovaWorks | Manufacturer',donor:'Genesis | Donor hub',repair:'SecondLife | Repair centre'};
-const defaultOrigins={passport:'http://localhost:8787',manufacturer:'http://localhost:8788',donor:'http://localhost:8789',repair:'http://localhost:8790'};
+export const localPort=Number(process.env.AF_LOCAL_PORT||8787);
+const defaultOrigins=Object.fromEntries(roles.map((role,i)=>[role,'http://localhost:'+(localPort+i)]));
 export function getOrigins(){return Object.fromEntries(roles.map(r=>[r,(process.env['AF_'+r.toUpperCase()+'_ORIGIN']||defaultOrigins[r]).replace(/\/$/,'')]))}
 export function productionOrigins(env=process.env){
   const result={};
@@ -27,7 +28,7 @@ export function inferenceConfig(env=process.env,enabled=true){
   if(!enabled||!env.AF_GATEWAY_ORIGIN)return {router:{base_url:base,mock:false,byok_router:base},model:'openrouter/free',voiceGateway:null};
   const origin=env.AF_GATEWAY_ORIGIN.trim().replace(/\/$/,'');
   const u=new URL(origin);
-  if(u.protocol!=='https:'||u.origin!==origin)throw Error('AF_GATEWAY_ORIGIN must be a public HTTPS origin');
+  if(!(env.AF_LOCAL_DEMO==='1'&&origin==='http://localhost:8791')&&(u.protocol!=='https:'||u.origin!==origin))throw Error('AF_GATEWAY_ORIGIN must be a public HTTPS origin');
   const model=env.AF_NVIDIA_MODEL?.trim();
   if(!model||!/^[-a-zA-Z0-9_./]+$/.test(model))throw Error('AF_NVIDIA_MODEL must be the exact approved model ID');
   return {router:{base_url:origin+'/v1',publisher_funded:true,mock:false,byok_router:base},model,voiceGateway:env.AF_ENABLE_TTS==='true'?origin+'/v1/audio/synthesize':null};
