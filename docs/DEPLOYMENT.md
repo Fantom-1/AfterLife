@@ -32,3 +32,12 @@ Use the Dockerfile or the start command `npm start`. Create four services with t
 CI checks local recovery, static builds, and a headless guided UI smoke test. It does not provision hosting, use a paid model, or guarantee production runtime behavior. Never publish credentials in these variables or in a browser bundle.
 
 Optional NVIDIA inference and speech: [gateway setup](NVIDIA_DEMO.md). The production site builds without it; configure secrets only on the Worker.
+
+## Direct upload from Windows
+
+For a fresh set of four Cloudflare Pages projects, sign in with Wrangler and run the following commands in PowerShell 7 from the repository root. This uses direct uploads rather than Git-linked projects. The script reads the real assigned domains, builds all four sites, uploads the passport last and checks the public URLs. It does not provision a model gateway or add secrets.
+
+    npx wrangler@4 login --scopes account:read user:read pages:write
+    ./scripts/deploy-pages.ps1
+
+To redeploy an existing set you have verified belongs to AfterLife, specify -Reuse. Use -Prefix to choose a different shared project name. For local testing, run node scripts/check-sites.mjs --local with npm run dev already running. See [the recording plan](DEMO.md).

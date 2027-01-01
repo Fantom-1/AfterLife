@@ -39,3 +39,7 @@ Once voice is verified, set ENABLE_TTS=true on the Worker and AF_ENABLE_TTS=true
 - Remove secrets from screenshots, recordings and terminal output.
 
 Tests use mocked upstream responses, not NVIDIA's actual service. No provider account has been provisioned or billed by these code changes.
+
+## Two-call rehearsal check
+
+With NVIDIA_API_KEY available privately in your local shell and AF_NVIDIA_MODEL set to the provider's exact model ID, run node scripts/probe-nvidia.mjs from the project root. This uses up to two hosted requests and the same streaming client as the website. It checks an actual tool call for the laptop and verifies that the model consumes the real fixture result. It does not replace the browser check of the deployed Worker and peers. Missing credentials cause a local exit without sending data.
