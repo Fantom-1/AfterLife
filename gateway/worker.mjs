@@ -39,7 +39,7 @@ async function reserve(req,env,kind){
  const res=await stub.fetch('https://quota.internal/reserve',{method:'POST',body:JSON.stringify({kind,client,globalLimit,clientLimit})});
  return res.status===204;
 }
-export function makeGateway(upstream=fetch){
+export function makeGateway(upstream=(url,init)=>globalThis.fetch(url,init)){
  return {async fetch(req,env){
   const origin=req.headers.get('Origin')||'';
   const allowed=(env.ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -70,13 +70,13 @@ export function makeGateway(upstream=fetch){
   }
   try{if(!await reserve(req,env,speech?'speech':'chat'))return fail(429,'Demo quota exhausted. Use guided preview or device voice.',{'Retry-After':'3600'});}catch{return fail(503,'Quota guard unavailable. Use guided preview.')}
   try{
-   const res=await upstream(url,{...init,redirect:'error',signal:AbortSignal.timeout(60000)});
+   const res=await upstream(url,{...init,redirect:'manual',signal:AbortSignal.timeout?.(60000)});
    if(!res.ok)return fail(res.status===429?429:502,'NVIDIA endpoint unavailable or not entitled. Use the fallback mode.');
    const type=res.headers.get('Content-Type')||'';
    if(!speech&&!type.includes('text/event-stream'))return fail(502,'Model did not return the expected streaming response.');
    if(speech&&!/^(audio\/|application\/octet-stream)/i.test(type))return fail(502,'Voice service did not return audio.');
    return new Response(res.body,{headers:{...headers,'Cache-Control':'no-store','Content-Type':speech?'audio/wav':'text/event-stream','X-Nsdeploy-LLM-Route':'nvidia-live'}});
-  }catch{return fail(502,'NVIDIA request failed. Use the fallback mode.')}
+  }catch(err){const reason=/redirect/i.test(err.message)?'redirect':/connect/i.test(err.message)?'connection':/internal/i.test(err.message)?'internal':/illegal invocation/i.test(err.message)?'context':/timeout/i.test(err.name)?'timeout':/network/i.test(err.message)?'network':'transport';return fail(502,'NVIDIA request failed ('+reason+'). Use the fallback mode.')}
  }};
 }
 export default makeGateway();
