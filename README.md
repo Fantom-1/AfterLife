@@ -2,7 +2,7 @@
 
 ## Launch demo
 
-[Open Afterlife](https://afterlife-fantom1.pages.dev/) or [play the launch sequence](https://afterlife-fantom1.pages.dev/launch). The public demo starts in Guided mode with fictional records. The three independent providers are [NovaWorks](https://afterlife-fantom1-maker.pages.dev/), [Genesis](https://afterlife-fantom1-donor.pages.dev/) and [SecondLife](https://afterlife-fantom1-repair.pages.dev/).
+[Open Afterlife](https://afterlife-fantom1.pages.dev/) or [play the launch sequence](https://afterlife-fantom1.pages.dev/launch). The public demo starts in NVIDIA live mode with fictional records. Switch to Guided mode for deterministic recovery estimates. The shared gateway caps model requests at 80 per UTC day and 30 per IP per day. One turn may use several requests. The three independent providers are [NovaWorks](https://afterlife-fantom1-maker.pages.dev/), [Genesis](https://afterlife-fantom1-donor.pages.dev/) and [SecondLife](https://afterlife-fantom1-repair.pages.dev/).
 
 On the launch page, press Space. Use H to hide controls and D to enter the product experience. See the [108-second recording and editing script](docs/DEMO.md).
 
